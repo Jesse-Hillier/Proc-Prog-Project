@@ -1,6 +1,7 @@
 import random
 import sys
 import pickle
+from turtle import Vec2D
 
 
 PLAYER_NAME = "USERNAME"
@@ -77,6 +78,56 @@ def attempt_load_game():
         print("No saved file located.\n")
         return False
 
+def collect_item(item_type):
+    global PLAYER_INVENTORY
+
+    PLAYER_INVENTORY.append(item_type)
+    print(f"{item_type} was added to your inventory.\n")
+
+def consume_item(item_type):
+    global PLAYER_INVENTORY
+
+    try:
+        PLAYER_INVENTORY.remove(item_type)
+    except ValueError:
+        print("ERROR 1: Attempted to consume item not within player inventory.\n")
+        return
+    print(f"{item_type} was consumed.\n")
+
+def next_room():
+    global ROOMS_EXPLORED
+
+    room_type = random.randint(1, 10)
+
+    ROOMS_EXPLORED += 1
+
+    #fight
+    if room_type > 0 and room_type <= 4:
+        run_combat()
+    #treasure
+    elif room_type <= 7:
+        global PLAYER_GOLD
+        gold_count = random.randint(10,30)
+        PLAYER_GOLD += gold_count
+
+        print("You discovered a treasure chest!\n" +
+              f"You found {gold_count} gold!\n" +
+              f"Total gold: {PLAYER_GOLD}\n"
+              )
+    #potion
+    elif room_type <= 9:
+        print("You found a Healing Potion!")
+        collect_item("Healing Potion")
+    #empty room
+    elif room_type <= 10:
+        print("You enter a dark, empty room.\n" +
+              "There is nothing here.\n"
+              )
+
+def run_combat():
+    print("FIGHT WOULD OCCUR HERE.\n")
+    pass # TODO - run combat here
+
 #the menu between encounters
 def exploration_menu():
     global PLAYER_NAME, PLAYER_HEALTH, PLAYER_GOLD, PLAYER_INVENTORY, ROOMS_EXPLORED, ROOMS_TO_EXPLORE
@@ -96,9 +147,12 @@ def exploration_menu():
 
     command = get_action(5)
 
+    #some empty space to make the output more readable for players
+    print("\n\n\n")
+
     #next room
     if command == 1:
-        ROOMS_EXPLORED += 1
+        next_room()
     #inventory
     elif command == 2:
         if len(PLAYER_INVENTORY) == 0:
@@ -107,10 +161,28 @@ def exploration_menu():
             print("Inventory Contents:")
             for i, item in enumerate(PLAYER_INVENTORY):
                 print(f"{i+1}: {item}")
-            print("")
+            print(f"Total items: {len(PLAYER_INVENTORY)}\n")
     #heal
     elif command == 3:
-        pass
+        if "Healing Potion" in PLAYER_INVENTORY:
+            consume_item("Healing Potion")
+
+            #find how many potions are left
+            remaining_potions = 0
+            for item in PLAYER_INVENTORY:
+                if item == "Healing Potion":
+                    remaining_potions += 1
+
+            PLAYER_HEALTH += 25
+            if PLAYER_HEALTH > 100:
+                PLAYER_HEALTH = 100
+            print("Consumed healing potion.\n"+
+                  f"Health Restored: 25\n"+
+                  f"Current Health: {PLAYER_HEALTH}\n"
+                  f"Health Potions Remaining: {remaining_potions}\n"
+                  )
+        else:
+            print("No healing potions availible.\n")
     #save
     elif command == 4:
         save_game()
