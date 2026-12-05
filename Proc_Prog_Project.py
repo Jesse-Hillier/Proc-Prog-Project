@@ -12,6 +12,22 @@ PLAYER_INVENTORY = [] #holds strings
 ROOMS_EXPLORED = 0
 ROOMS_TO_EXPLORE = 10 #how many rooms the player has to complete to finish the run.
 
+#i am aware we havent covered dictionaries but i would assume we can still use them
+MONSTERS_INFO = {
+    "Goblin": {
+        "HP": 20,
+        "ATK": Vec2D(3, 8) #vect2 contains the (min,max) damage the enemy can deal
+        },
+    "Skeleton": {
+        "HP": 30,
+        "ATK": Vec2D(5, 10)
+        },
+    "Orc": {
+        "HP": 40,
+        "ATK": Vec2D(7, 12)
+        },
+    }
+
 
 #used to get an action within a certain range, typically for menus.
 def get_action(max_index):
@@ -94,6 +110,57 @@ def consume_item(item_type):
         return
     print(f"{item_type} was consumed.\n")
 
+def run_combat():
+    global PLAYER_HEALTH, PLAYER_GOLD, MONSTERS_INFO
+    
+    #pick the info for a random monster
+    monster_type = random.choice(list(MONSTERS_INFO))
+    monster_info = MONSTERS_INFO[monster_type]
+
+    monster_health = monster_info["HP"]
+    monster_attack = monster_info["ATK"]
+
+    print(f"A {monster_type} appears!\n")
+    while True:
+        print("=== Combat Phase ===\n" +
+          f"Your Health: {PLAYER_HEALTH}\n" +
+          f"{monster_type} Health: {monster_health}\n" + 
+
+          f"1. Attack\n" + 
+          f"2. Flee\n"
+          )
+
+        command = get_action(2)
+
+        #spacing for readability
+        print("\n\n\n")
+
+        #attack
+        if command == 1:
+            player_dmg = random.randint(8,15)
+            monster_health -= player_dmg
+            print(f"You attack the {monster_type}, dealing {player_dmg} damage!\n")
+        #flee
+        elif command == 2:
+            if random.randint(1,2) == 1:
+                print(f"You fled from the {monster_type}!\n")
+                break
+            else:
+                print("You attempted to flee, but tripped!\n")
+
+        if monster_health <= 0:
+            print(f"You defeated the {monster_type}! It dropped 10 gold!\n")
+            PLAYER_GOLD += 10
+            break
+
+        monster_dmg = random.randint(monster_attack[0],monster_attack[1])
+        PLAYER_HEALTH -= monster_dmg
+        print(f"The {monster_type} attacks you, dealing {monster_dmg} damage!\n")
+
+        if PLAYER_HEALTH <= 0:
+            print(f"The {monster_type} killed you!\n")
+            break
+
 def next_room():
     global ROOMS_EXPLORED
 
@@ -124,10 +191,6 @@ def next_room():
               "There is nothing here.\n"
               )
 
-def run_combat():
-    print("FIGHT WOULD OCCUR HERE.\n")
-    pass # TODO - run combat here
-
 #the menu between encounters
 def exploration_menu():
     global PLAYER_NAME, PLAYER_HEALTH, PLAYER_GOLD, PLAYER_INVENTORY, ROOMS_EXPLORED, ROOMS_TO_EXPLORE
@@ -153,6 +216,8 @@ def exploration_menu():
     #next room
     if command == 1:
         next_room()
+        if PLAYER_HEALTH <= 0:
+            return
     #inventory
     elif command == 2:
         if len(PLAYER_INVENTORY) == 0:
@@ -198,12 +263,28 @@ def new_game():
     run_game()
 
 def run_game():
+    global PLAYER_HEALTH
+
     print("Welcome to the dungeon.\n" +
           "Complete 10 rooms to escape.\n"
           )
 
     while ROOMS_EXPLORED < ROOMS_TO_EXPLORE:
         exploration_menu() #this menu also opens up the combat menu so we just keep running this
+        if PLAYER_HEALTH <= 0:
+            break
+
+    print("=== RUN COMPLETED ===\n")
+    if PLAYER_HEALTH <= 0:
+        print("You died.")
+    else:
+        print("You escaped!")
+
+    print(f"Username: {PLAYER_NAME}\n" +
+          f"Remaining Health: {PLAYER_HEALTH}\n" + 
+          f"Gold: {PLAYER_GOLD}\n" + 
+          f"Rooms Explored: {ROOMS_EXPLORED}/{ROOMS_TO_EXPLORE}\n\n"
+          )
 
 def main():
     while True:
