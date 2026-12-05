@@ -1,7 +1,6 @@
 import random
 import sys
 import pickle
-from turtle import Vec2D
 
 
 PLAYER_NAME = "USERNAME"
@@ -16,15 +15,15 @@ ROOMS_TO_EXPLORE = 10 #how many rooms the player has to complete to finish the r
 MONSTERS_INFO = {
     "Goblin": {
         "HP": 20,
-        "ATK": Vec2D(3, 8) #vect2 contains the (min,max) damage the enemy can deal
+        "ATK": (3, 8) #tuple contains the (min,max) damage the enemy can deal
         },
     "Skeleton": {
         "HP": 30,
-        "ATK": Vec2D(5, 10)
+        "ATK": (5, 10)
         },
     "Orc": {
         "HP": 40,
-        "ATK": Vec2D(7, 12)
+        "ATK": (7, 12)
         },
     }
 
@@ -69,7 +68,7 @@ def save_game():
             "ROOMS_EXPLORED": ROOMS_EXPLORED,
             }
 
-    with open("savestate.save", "wb") as file:
+    with open("dungeon_save.dat", "wb") as file:
         pickle.dump(save_data, file)
 
     print("Game saved.\n")
@@ -78,7 +77,7 @@ def attempt_load_game():
     global PLAYER_NAME, PLAYER_HEALTH, PLAYER_GOLD, PLAYER_INVENTORY, ROOMS_EXPLORED
 
     try:
-        with open("savestate.save", "rb") as file:
+        with open("dungeon_save.dat", "rb") as file:
             save_data = pickle.load(file)
 
         PLAYER_NAME = save_data["PLAYER_NAME"]
@@ -155,6 +154,9 @@ def run_combat():
 
         monster_dmg = random.randint(monster_attack[0],monster_attack[1])
         PLAYER_HEALTH -= monster_dmg
+        if PLAYER_HEALTH < 0:
+            PLAYER_HEALTH = 0
+
         print(f"The {monster_type} attacks you, dealing {monster_dmg} damage!\n")
 
         if PLAYER_HEALTH <= 0:
@@ -242,7 +244,7 @@ def exploration_menu():
             if PLAYER_HEALTH > 100:
                 PLAYER_HEALTH = 100
             print("Consumed healing potion.\n"+
-                  f"Health Restored: 25\n"+
+                  f"Health Restored: 25\n"+ #you always heal 25 health so i just display a flat number..
                   f"Current Health: {PLAYER_HEALTH}\n"
                   f"Health Potions Remaining: {remaining_potions}\n"
                   )
